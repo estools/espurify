@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      # avoid freshly published versions (supply chain attack mitigation)
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']      # one PR for all action updates
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      # avoid freshly published versions (supply chain attack mitigation)
+      default-days: 7
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
