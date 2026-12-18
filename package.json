@@ -12,7 +12,7 @@
   "bugs": "https://github.com/estools/espurify/issues",
   "repository": {
     "type": "git",
-    "url": "git://github.com/estools/espurify.git"
+    "url": "git+https://github.com/estools/espurify.git"
   },
   "license": "MIT",
   "author": {
@@ -41,7 +41,6 @@
     "package.json"
   ],
   "scripts": {
-    "preversion": "npm test",
     "lint": "semistandard --verbose index.js lib test | snazzy",
     "fmt": "semistandard --fix index.js lib test",
     "test": "npm run lint && node --test"
