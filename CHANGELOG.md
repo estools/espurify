@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/estools/espurify/compare/v3.2.0...v3.3.0) (2026-12-18)
+
+
+### Features
+
+* support ES2026 and ES2027 ([#44](https://github.com/estools/espurify/issues/44)) ([334fb86](https://github.com/estools/espurify/commit/334fb8605a4dd847a520636c9fb82660859116b9))
+
 ## [3.2.0](https://github.com/estools/espurify/releases/tag/v3.2.0) (2024-12-23)
 
 
