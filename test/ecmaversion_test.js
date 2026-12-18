@@ -4,6 +4,56 @@ const acorn = require('acorn');
 const { describe, it } = require('node:test');
 
 describe('ecmaVersion option', function () {
+  describe('es2026 and es2027', function () {
+    it('using and await using declarations', function () {
+      const code = `
+using res = getResource();
+await using asyncRes = getAsyncResource();
+`;
+      const ast = acorn.parse(code, { locations: true, ranges: true, ecmaVersion: 2026, sourceType: 'module' });
+      const expected = {
+        type: 'Program',
+        body: [
+          {
+            type: 'VariableDeclaration',
+            declarations: [
+              {
+                type: 'VariableDeclarator',
+                id: { type: 'Identifier', name: 'res' },
+                init: {
+                  type: 'CallExpression',
+                  callee: { type: 'Identifier', name: 'getResource' },
+                  arguments: [],
+                  optional: false
+                }
+              }
+            ],
+            kind: 'using'
+          },
+          {
+            type: 'VariableDeclaration',
+            declarations: [
+              {
+                type: 'VariableDeclarator',
+                id: { type: 'Identifier', name: 'asyncRes' },
+                init: {
+                  type: 'CallExpression',
+                  callee: { type: 'Identifier', name: 'getAsyncResource' },
+                  arguments: [],
+                  optional: false
+                }
+              }
+            ],
+            kind: 'await using'
+          }
+        ],
+        sourceType: 'module'
+      };
+      assert.deepEqual(espurify.customize({ ecmaVersion: 2026 })(ast), expected);
+      assert.deepEqual(espurify.customize({ ecmaVersion: 2027 })(ast), expected);
+    });
+  });
+
   describe('es2025', function () {
     it('ImportAttributes', function () {
       const clone = espurify.customize({ ecmaVersion: 2025 });

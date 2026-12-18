@@ -34,6 +34,8 @@ Leaves properties defined in [The ESTree Spec](https://github.com/estree/estree)
 - ES2023
 - ES2024
 - [ES2025](https://github.com/estree/estree/blob/master/es2025.md)
+- [ES2026](https://github.com/estree/estree/blob/master/es2026.md)
+- ES2027
 
 
 ### const customizedCloneFunctionWithAllowList = espurify.cloneWithAllowlist(allowList)
@@ -91,7 +93,7 @@ Configuration options. If not passed, default options will be used.
 |:---------------------|:--------------|
 | `string` or `number` | `2025`        |
 
-Indicates the ECMAScript version to clone. Must be either 5, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025.
+Indicates the ECMAScript version to clone. Must be either 5, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027.
 
 
 #### options.extra

@@ -46,7 +46,7 @@
     "test": "npm run lint && node --test"
   },
   "devDependencies": {
-    "acorn": "^8.0.0",
+    "acorn": "^8.15.0",
     "babel-types": "^6.3.20",
     "babylon": "^6.3.20",
     "esprima": "^4.0.0",
