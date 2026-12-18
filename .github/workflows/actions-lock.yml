@@ -1,0 +1,24 @@
+# Fails when .github/workflows/actions.lock is out of sync with the workflows
+# or a locked pin no longer verifies upstream.
+# A workflow that uses an unlocked action fails at startup without showing up
+# in the PR checks, so this job is what makes a stale lockfile visible.
+name: Verify workflow lockfile
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # the verify action is released under verify/vX.Y.Z tags, not vX.Y.Z
+      - uses: github/gh-actions-lock@verify/v0.5.1
