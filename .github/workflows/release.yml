@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  # escape hatch: re-run the publish leg manually when it failed after
+  # release-please has already created the GitHub Release and tag
+  # (re-running the failed job would reuse the old workflow definition)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to publish (e.g. v3.2.1)'
+        required: true
+        type: string
+
+permissions: {}   # zero default permissions; grant per job
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # push release PR branch, create GitHub Release/tag
+      pull-requests: write   # create/update/label release PR
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v5.0.2
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    cache-mode: none         # never read or write caches in the release build (cache poisoning mitigation)
+    environment:
+      name: npm              # must match the Environment name of the npm Trusted Publisher
+    permissions:
+      contents: read
+      id-token: write        # required for OIDC token exchange
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          # build the released tag, not whatever main points to now, so that
+          # the package and its provenance match the tag and the changelog
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Verify bundled npm supports staged publishing (>= 11.15.0)
+        # use the npm bundled with Node.js as-is; do not reinstall npm in the release build
+        run: |
+          npm --version
+          node -e "const [a,b]=process.argv[1].split('.').map(Number); process.exit(a>11||(a===11&&b>=15)?0:1)" "$(npm --version)"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Lint and test
+        run: npm test
+
+      - name: List package contents
+        # leave the file list and the shasum in the log, to compare with the staged package
+        run: npm pack --dry-run
+
+      - name: Staged publish to npm with provenance
+        run: npm stage publish

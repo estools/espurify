@@ -1,3 +1,5 @@
+# Changelog
+
 ## [3.2.0](https://github.com/estools/espurify/releases/tag/v3.2.0) (2024-12-23)
 
 
